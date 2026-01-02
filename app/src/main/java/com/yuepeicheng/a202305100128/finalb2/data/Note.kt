@@ -1,11 +1,8 @@
-package com.yuepeicheng.a202305100128.finalb2.data
+package com.yuepeicheng.a202305100128.finalb2.data // 注意保留你自己的包名
 
-import android.os.Parcelable
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import kotlinx.parcelize.Parcelize
 
-@Parcelize // 1. 添加注解
 @Entity(tableName = "note_table")
 data class Note(
     @PrimaryKey(autoGenerate = true)
@@ -13,5 +10,7 @@ data class Note(
     val title: String,
     val content: String,
     val date: String,
-    val imageUri: String? = null
-) : Parcelable // 2. 实现接口
+
+    // ★★★ 新增这一行：用来存图片路径，允许为空 ★★★
+    val imagePath: String? = null
+)
