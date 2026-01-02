@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.yuepeicheng.a202305100128.finalb2.R
 import com.yuepeicheng.a202305100128.finalb2.databinding.FragmentListBinding
 import com.yuepeicheng.a202305100128.finalb2.viewmodel.NoteViewModel
+import com.yuepeicheng.a202305100128.finalb2.adapter.NoteAdapter
 
 class ListFragment : Fragment() { // 也就是这个大括号开始
     private lateinit var binding: FragmentListBinding
@@ -26,14 +27,7 @@ class ListFragment : Fragment() { // 也就是这个大括号开始
         super.onViewCreated(view, savedInstanceState)
 
         // 初始化 Adapter，这里定义了点击后的跳转逻辑
-        val adapter = NoteAdapter { note ->
-            // 1. 打包数据
-            val bundle = Bundle().apply {
-                putParcelable("note_data", note)
-            }
-            // 2. 带着数据跳转
-            findNavController().navigate(R.id.action_listFragment_to_editFragment, bundle)
-        }
+        val adapter = NoteAdapter()
 
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         binding.recyclerView.adapter = adapter

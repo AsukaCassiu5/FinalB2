@@ -16,5 +16,12 @@
     <fragment
         android:id="@+id/editFragment"
         android:name="com.yuepeicheng.a202305100128.finalb2.ui.EditFragment"
-        android:label="EditFragment" />
+        android:label="EditFragment">
+
+        <action
+            android:id="@+id/action_editFragment_to_listFragment"
+            app:destination="@id/listFragment"
+            app:popUpTo="@id/listFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
 </navigation>
