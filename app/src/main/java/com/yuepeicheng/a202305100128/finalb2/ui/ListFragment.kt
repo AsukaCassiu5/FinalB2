@@ -12,7 +12,7 @@ import com.yuepeicheng.a202305100128.finalb2.R
 import com.yuepeicheng.a202305100128.finalb2.databinding.FragmentListBinding
 import com.yuepeicheng.a202305100128.finalb2.viewmodel.NoteViewModel
 
-class ListFragment : Fragment() {
+class ListFragment : Fragment() { // 也就是这个大括号开始
     private lateinit var binding: FragmentListBinding
     private val viewModel: NoteViewModel by viewModels()
 
@@ -21,24 +21,37 @@ class ListFragment : Fragment() {
         return binding.root
     }
 
+    // 这个方法必须在 ListFragment 的大括号里面
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val adapter = NoteAdapter()
+        // 初始化 Adapter，这里定义了点击后的跳转逻辑
+        val adapter = NoteAdapter { note ->
+            // 1. 打包数据
+            val bundle = Bundle().apply {
+                putParcelable("note_data", note)
+            }
+            // 2. 带着数据跳转
+            findNavController().navigate(R.id.action_listFragment_to_editFragment, bundle)
+        }
+
         binding.recyclerView.layoutManager = LinearLayoutManager(context)
         binding.recyclerView.adapter = adapter
 
-        // 观察数据库数据，自动刷新列表
+        // 观察数据库数据
         viewModel.getAllNotes().observe(viewLifecycleOwner) {
             adapter.submitList(it)
         }
 
-        // 获取每日一句 (Step 2暂时先不显示，防止网络报错，先跑通流程)
-        // viewModel.fetchQuote()
+        // 观察每日一句
+        viewModel.quote.observe(viewLifecycleOwner) { text ->
+            binding.tvQuote.text = text
+        }
+        viewModel.fetchQuote()
 
-        // 点击加号跳转到编辑页
+        // 点击加号按钮（不带数据跳转）
         binding.fabAdd.setOnClickListener {
             findNavController().navigate(R.id.action_listFragment_to_editFragment)
         }
     }
-}
+} // 这是一个大括号结束

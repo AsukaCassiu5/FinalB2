@@ -10,7 +10,9 @@ import com.bumptech.glide.Glide
 import com.yuepeicheng.a202305100128.finalb2.data.Note
 import com.yuepeicheng.a202305100128.finalb2.databinding.ItemNoteBinding
 
-class NoteAdapter : ListAdapter<Note, NoteAdapter.NoteViewHolder>(DiffCallback) {
+// 构造函数里增加了一个 onClick 参数
+class NoteAdapter(private val onClick: (Note) -> Unit) :
+    ListAdapter<Note, NoteAdapter.NoteViewHolder>(DiffCallback) {
 
     class NoteViewHolder(val binding: ItemNoteBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -29,6 +31,11 @@ class NoteAdapter : ListAdapter<Note, NoteAdapter.NoteViewHolder>(DiffCallback) 
             Glide.with(holder.itemView).load(note.imageUri).into(holder.binding.ivThumb)
         } else {
             holder.binding.ivThumb.visibility = View.GONE
+        }
+
+        // ★★★ 核心代码：点击时，把当前这个 note 传出去
+        holder.itemView.setOnClickListener {
+            onClick(note)
         }
     }
 
