@@ -1,5 +1,6 @@
 package com.yuepeicheng.a202305100128.finalb2.ui
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -26,7 +27,6 @@ class EditFragment : Fragment() {
     private lateinit var viewModel: NoteViewModel
     private var currentImageUri: String? = null
 
-    // 照片选择器回调
     private val pickMedia = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             currentImageUri = uri.toString()
@@ -48,12 +48,28 @@ class EditFragment : Fragment() {
 
         viewModel = ViewModelProvider(this).get(NoteViewModel::class.java)
 
-        // 点击选图
+        // ★★★ 核心修改：检查有没有传过来的数据（查看模式） ★★★
+        val oldTitle = arguments?.getString("title")
+        val oldContent = arguments?.getString("content")
+        val oldImage = arguments?.getString("image")
+
+        if (oldTitle != null) {
+            // 如果有数据，填入输入框
+            binding.etTitle.setText(oldTitle)
+            binding.etContent.setText(oldContent)
+
+            if (oldImage != null) {
+                currentImageUri = oldImage
+                binding.ivSelectedImage.visibility = View.VISIBLE
+                binding.ivSelectedImage.setImageURI(Uri.parse(oldImage))
+            }
+        }
+        // ★★★ 结束 ★★★
+
         binding.btnPickImage.setOnClickListener {
             pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
 
-        // 点击保存
         binding.btnSave.setOnClickListener {
             saveNote()
         }
@@ -74,13 +90,11 @@ class EditFragment : Fragment() {
             viewModel.insert(note)
             Toast.makeText(context, "保存成功！", Toast.LENGTH_SHORT).show()
 
-            // ★ 如果这里报红，请去 nav_graph.xml 确认箭头 ID 是什么
-            // 常见名字：action_editFragment_to_listFragment 或 action_addFragment_to_listFragment
             findNavController().navigate(R.id.action_editFragment_to_listFragment)
         } else {
             Toast.makeText(context, "标题不能为空", Toast.LENGTH_SHORT).show()
         }
-    } // <--- 这里的 saveNote 结束大括号不能少！
+    }
 
     private fun getCurrentTime(): String {
         val sdf = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault())
@@ -91,5 +105,4 @@ class EditFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
-
-} // <--- 这个是整个 Class 的结束大括号，绝对不能少！
+}

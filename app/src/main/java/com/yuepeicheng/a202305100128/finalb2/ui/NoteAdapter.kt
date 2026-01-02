@@ -10,7 +10,8 @@ import com.bumptech.glide.Glide
 import com.yuepeicheng.a202305100128.finalb2.data.Note
 import com.yuepeicheng.a202305100128.finalb2.databinding.ItemNoteBinding
 
-class NoteAdapter : ListAdapter<Note, NoteAdapter.NoteViewHolder>(WordsComparator()) {
+// ★★★ 接收一个点击事件函数 (Note) -> Unit ★★★
+class NoteAdapter(private val onNoteClick: (Note) -> Unit) : ListAdapter<Note, NoteAdapter.NoteViewHolder>(WordsComparator()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NoteViewHolder {
         val binding = ItemNoteBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -20,21 +21,22 @@ class NoteAdapter : ListAdapter<Note, NoteAdapter.NoteViewHolder>(WordsComparato
     override fun onBindViewHolder(holder: NoteViewHolder, position: Int) {
         val current = getItem(position)
         holder.bind(current)
+
+        // ★★★ 设置点击事件：当这一项被点击，调用 onNoteClick 把笔记传出去 ★★★
+        holder.itemView.setOnClickListener {
+            onNoteClick(current)
+        }
     }
 
     class NoteViewHolder(private val binding: ItemNoteBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(note: Note) {
-            // 绑定标题、内容、时间
             binding.tvTitle.text = note.title
             binding.tvContent.text = note.content
             binding.tvDate.text = note.date
 
-            // ★★★ 处理图片显示 ★★★
             if (note.imagePath != null) {
                 binding.ivNoteImage.visibility = View.VISIBLE
-                Glide.with(itemView.context)
-                    .load(note.imagePath)
-                    .into(binding.ivNoteImage)
+                Glide.with(itemView.context).load(note.imagePath).into(binding.ivNoteImage)
             } else {
                 binding.ivNoteImage.visibility = View.GONE
             }

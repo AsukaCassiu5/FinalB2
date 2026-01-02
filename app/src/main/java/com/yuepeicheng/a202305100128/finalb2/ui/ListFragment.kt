@@ -5,47 +5,61 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.yuepeicheng.a202305100128.finalb2.R
+import com.yuepeicheng.a202305100128.finalb2.adapter.NoteAdapter
 import com.yuepeicheng.a202305100128.finalb2.databinding.FragmentListBinding
 import com.yuepeicheng.a202305100128.finalb2.viewmodel.NoteViewModel
-import com.yuepeicheng.a202305100128.finalb2.adapter.NoteAdapter
 
-class ListFragment : Fragment() { // 也就是这个大括号开始
-    private lateinit var binding: FragmentListBinding
-    private val viewModel: NoteViewModel by viewModels()
+class ListFragment : Fragment() {
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        binding = FragmentListBinding.inflate(inflater, container, false)
+    private var _binding: FragmentListBinding? = null
+    private val binding get() = _binding!!
+
+    private lateinit var viewModel: NoteViewModel
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentListBinding.inflate(inflater, container, false)
         return binding.root
     }
 
-    // 这个方法必须在 ListFragment 的大括号里面
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // 初始化 Adapter，这里定义了点击后的跳转逻辑
-        val adapter = NoteAdapter()
+        val recyclerView = binding.recyclerView
+        recyclerView.layoutManager = LinearLayoutManager(context)
 
-        binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        binding.recyclerView.adapter = adapter
+        // ★★★ 核心修改：在这里定义点击后发生什么 ★★★
+        val adapter = NoteAdapter { note ->
+            // 1. 创建包裹
+            val bundle = Bundle()
+            bundle.putString("title", note.title)
+            bundle.putString("content", note.content)
+            bundle.putString("image", note.imagePath)
 
-        // 观察数据库数据
-        viewModel.getAllNotes().observe(viewLifecycleOwner) {
-            adapter.submitList(it)
+            // 2. 带着包裹跳转到编辑页 (注意 ID 要和 navigation 里的一致)
+            findNavController().navigate(R.id.action_listFragment_to_editFragment, bundle)
         }
 
-        // 观察每日一句
-        viewModel.quote.observe(viewLifecycleOwner) { text ->
-            binding.tvQuote.text = text
-        }
-        viewModel.fetchQuote()
+        recyclerView.adapter = adapter
 
-        // 点击加号按钮（不带数据跳转）
-        binding.fabAdd.setOnClickListener {
+        viewModel = ViewModelProvider(this).get(NoteViewModel::class.java)
+        viewModel.allNotes.observe(viewLifecycleOwner) { notes ->
+            notes.let { adapter.submitList(it) }
+        }
+
+        binding.fab.setOnClickListener {
             findNavController().navigate(R.id.action_listFragment_to_editFragment)
         }
     }
-} // 这是一个大括号结束
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}
